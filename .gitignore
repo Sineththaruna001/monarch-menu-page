@@ -1,0 +1,11 @@
+﻿# Original print-quality PDFs (large, not for the web)
+_original-pdfs/
+
+# Internal spec, not for public
+monarch-imperial-tech-stack.md
+
+node_modules/
+Thumbs.db
+desktop.ini
+.DS_Store
+

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#26383b">
+  <meta name="description" content="Browse the restaurant, beverage, dessert and cake menus of Monarch Imperial.">
+  <title>Dining Menus | Monarch Imperial</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="vendor/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+  <a class="skip-link" href="#menus">Skip to menus</a>
+
+  <header id="siteHeader">
+    <div class="top"><a class="brand" href="/"><img src="images/new-logo.png" alt="Monarch Imperial – home" width="251" height="100"></a></div>
+    <!-- Placeholder paths: match these to the live hotel website's URLs before publishing. -->
+    <nav class="nav" aria-label="Main navigation">
+      <a href="/">HOME</a><a href="/#about">ABOUT US</a><a href="/#rooms">ROOMS</a><a href="/#weddings">WEDDINGS</a><a href="/#meetings">MEETINGS</a><a href="/#catering">CATERING</a><a href="#menus" aria-current="page">DINING</a><a href="/#gallery">GALLERY</a><a href="/#contact">CONTACT</a>
+    </nav>
+    <div class="pattern" aria-hidden="true"></div>
+  </header>
+
+  <section class="hero" id="heroSection" aria-labelledby="pageTitle">
+    <div class="eyebrow">A taste of something exceptional</div>
+    <h1 id="pageTitle">Our Dining Menus</h1>
+    <p>Discover the flavours of Monarch Imperial. Choose a restaurant or collection below and turn through its menu, page by page, just like a beautifully bound book.</p>
+  </section>
+
+  <main id="menus" tabindex="-1">
+    <div class="section-head">
+      <h2>Explore Our Restaurants</h2>
+      <p>Six distinctive restaurants and three signature collections. One unforgettable destination.</p>
+      <div class="gold-rule" aria-hidden="true"></div>
+    </div>
+    <div class="grid" id="menuGrid"></div>
+    <noscript>
+      <ul class="noscript-list">
+        <li><a href="menus/island-spice.pdf">Island Spice menu (PDF)</a></li>
+        <li><a href="menus/imperial-palace.pdf">Imperial Palace menu (PDF)</a></li>
+        <li><a href="menus/lanna-thai.pdf">Lanna Thai menu (PDF)</a></li>
+        <li><a href="menus/tarka.pdf">Tarka menu (PDF)</a></li>
+        <li><a href="menus/kamakura.pdf">Kamakura menu (PDF)</a></li>
+        <li><a href="menus/capital-tavern.pdf">Capital Tavern menu (PDF)</a></li>
+        <li><a href="menus/beverage.pdf">The Beverage Collection (PDF)</a></li>
+        <li><a href="menus/dessert-menu.pdf">Dessert Selection (PDF)</a></li>
+        <li><a href="menus/cake-menu.pdf">Cake Menu (PDF)</a></li>
+      </ul>
+    </noscript>
+    <p class="note">Select <b>View Menu</b> to turn through a menu like a book, or <b>Open PDF</b> to open the original file. Menus are best viewed in landscape on tablets and on desktop screens.</p>
+  </main>
+
+  <footer id="siteFooter">
+    <div class="footer-top">
+      <div><h2>Monarch Imperial</h2><p>31A, Hospital Road, Sri Jayawardenepura, Sri Lanka<br>Phone: <a href="tel:+94112772727">(94) 112 772 727</a><br>Email: <a href="mailto:inquiry@monarchimperial.lk">inquiry@monarchimperial.lk</a></p></div>
+      <div><h2>Quick Links</h2><div class="footer-links"><a href="/">Home</a><a href="/#meetings">Meetings</a><a href="/#about">About Us</a><a href="#menus">Dining</a><a href="/#rooms">Rooms</a><a href="/#gallery">Gallery</a><a href="/#weddings">Weddings</a><a href="/#contact">Contact</a></div></div>
+      <div><h2>Dining at Monarch</h2><p>Explore our collection of restaurant menus and find the perfect dish for every occasion.</p></div>
+    </div>
+    <div class="footer-bottom">Privacy Policy&nbsp; | &nbsp;Terms &amp; Conditions&nbsp; | &nbsp;Safety &amp; Security<br>© 2026 Monarch Imperial. All Rights Reserved.</div>
+  </footer>
+
+  <section class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+    <div class="viewer-head">
+      <div class="viewer-heading">
+        <div class="viewer-kind" id="viewerKind"></div>
+        <h2 class="viewer-title" id="viewerTitle">Menu</h2>
+      </div>
+      <div class="viewer-tools">
+        <button class="tool" id="zoomOut" type="button" aria-label="Zoom out" hidden>−</button>
+        <button class="tool" id="zoomIn" type="button" aria-label="Zoom in" hidden>+</button>
+        <a class="tool" id="openPdf" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg><span class="label">Open PDF</span>
+        </a>
+        <button class="tool" id="fullscreenBtn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg><span class="label">Full screen</span>
+        </button>
+        <button class="tool tool-close" id="closeViewer" type="button" aria-label="Close menu and return to the menu list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="label">Back to menus</span>
+        </button>
+      </div>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="viewer-status" id="viewerStatus" hidden></div>
+    <div class="viewer-foot">
+      <div class="viewer-controls" id="viewerControls" hidden>
+        <button class="nav-btn" id="prevPage" type="button">← Previous</button>
+        <span class="page-count" id="pageCount" aria-live="polite"></span>
+        <button class="nav-btn" id="nextPage" type="button">Next →</button>
+      </div>
+      <div class="viewer-hint" id="viewerHint"></div>
+    </div>
+  </section>
+
+  <script src="js/menus.js"></script>
+  <script src="js/menu-page.js"></script>
+</body>
+</html>
