@@ -20,7 +20,7 @@
     grid: $('menuGrid'), viewer: $('viewer'), kind: $('viewerKind'), title: $('viewerTitle'),
     stage: $('stage'), status: $('viewerStatus'), controls: $('viewerControls'),
     prev: $('prevPage'), next: $('nextPage'), count: $('pageCount'), hint: $('viewerHint'),
-    openPdf: $('openPdf'), fullscreen: $('fullscreenBtn'), zoomOut: $('zoomOut'), zoomIn: $('zoomIn'),
+    fullscreen: $('fullscreenBtn'), zoomOut: $('zoomOut'), zoomIn: $('zoomIn'),
     close: $('closeViewer')
   };
   var background = ['siteHeader', 'menus', 'siteFooter', 'heroSection'].map($).filter(Boolean);
@@ -45,21 +45,17 @@
   function renderCards() {
     var frag = document.createDocumentFragment();
     MENUS.forEach(function (m, i) {
-      var pagesLabel = m.pages === 1 ? 'Single-page menu' : m.pages + ' pages';
       frag.appendChild(h('article', { class: 'menu-card' }, [
         h('div', { class: 'card-art', 'data-open': m.slug, 'aria-hidden': 'true' }, [
-          h('span', { class: 'card-number', text: (m.kind === 'Restaurant' ? 'RESTAURANT ' : 'COLLECTION ') + String(i + 1).padStart(2, '0') }),
-          h('img', { src: m.cover, alt: '', loading: 'lazy', decoding: 'async' })
+          h('img', { src: m.cover.replace('/covers/', '/cards/'), alt: '', loading: 'lazy', decoding: 'async', width: 720, height: 540 })
         ]),
         h('div', { class: 'card-body' }, [
           h('span', { class: 'card-kind', text: m.cuisine }),
           h('h3', { text: m.name }),
           h('p', { text: m.description }),
           h('div', { class: 'actions' }, [
-            h('button', { class: 'btn btn-primary', type: 'button', 'data-open': m.slug, 'aria-label': 'View ' + m.name + ' menu', text: 'View Menu' }),
-            h('a', { class: 'btn btn-secondary', href: m.pdf, target: '_blank', rel: 'noopener', 'aria-label': 'Open ' + m.name + ' menu as PDF (opens in a new tab)', text: 'Open PDF' })
-          ]),
-          h('div', { class: 'card-meta', text: pagesLabel + ' · PDF ' + m.sizeMB + ' MB' })
+            h('button', { class: 'btn btn-primary', type: 'button', 'data-open': m.slug, 'aria-label': 'View ' + m.name + ' menu', text: 'View Menu' })
+          ])
         ])
       ]));
     });
@@ -180,8 +176,6 @@
   function showViewer(menu) {
     el.kind.textContent = menu.kind + ' · ' + menu.cuisine;
     el.title.textContent = menu.name;
-    el.openPdf.href = menu.pdf;
-    el.openPdf.setAttribute('aria-label', 'Open ' + menu.name + ' menu as PDF (opens in a new tab)');
     el.stage.replaceChildren();
     el.controls.hidden = true;
     el.zoomIn.hidden = el.zoomOut.hidden = true;
@@ -270,8 +264,11 @@
      so pages stay sharp in fullscreen; capped to limit memory on phones. */
   function renderSize(sheet) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var cap = sheet ? (isSmallDevice() ? 2600 : 3600) : (isSmallDevice() ? 1800 : 2600);
-    var want = Math.max(screen.width, screen.height) * dpr * (sheet ? 1.6 : 1);
+    var cap = sheet ? (isSmallDevice() ? 2600 : 3600) : (isSmallDevice() ? 1600 : 2000);
+    // a book page is at most about the screen's height (or half its width) on screen; bigger images
+    // only make page turns slower, because the browser resizes them on every frame of the flip
+    var want = sheet ? Math.max(screen.width, screen.height) * dpr * 1.6
+                     : Math.max(screen.height, screen.width / 2) * dpr * 1.15;
     return Math.round(Math.min(cap, want));
   }
 
@@ -298,8 +295,14 @@
         page.cleanup();
         if (s !== session || !blob) return;
         p.url = URL.createObjectURL(blob);
-        p.state = 'done';
-        showPageImage(s, i);
+        // decode the image now, off screen, so it doesn't stall a page turn when it first appears
+        var img = new Image();
+        img.src = p.url;
+        return (img.decode ? img.decode() : Promise.resolve()).catch(function () {}).then(function () {
+          if (s !== session) return;
+          p.state = 'done';
+          showPageImage(s, i);
+        });
       });
     }).catch(function (err) {
       if (s !== session || (err && err.name === 'RenderingCancelledException')) return;
@@ -317,6 +320,8 @@
     s.pumping = true;
     (function step() {
       if (s !== session) return;
+      // hold background rendering while a page is being turned, so the animation stays smooth
+      if (s.turning) { s.resume = step; return; }
       var i = nextPageToRender(s);
       if (i < 0) { s.pumping = false; return; }
       renderPage(s, i, renderSize(false)).then(step);
@@ -382,6 +387,8 @@
 
   function buildBook(s) {
     destroyFlip(s);
+    s.turning = false;
+    if (s.resume) { var go = s.resume; s.resume = null; setTimeout(go, 0); }
     var L = computeLayout(s);
     s.layout = L;
     var host = h('div', { class: 'book-host' });
@@ -401,6 +408,10 @@
     flip.loadFromHTML(s.nodes);
     flip.on('flip', function (e) { s.current = e.data; updateCounter(); pump(s); });
     flip.on('changeOrientation', updateCounter);
+    flip.on('changeState', function (e) {
+      s.turning = e.data !== 'read';
+      if (!s.turning && s.resume) { var go = s.resume; s.resume = null; go(); }
+    });
     s.flip = flip;
     updateCounter();
   }
